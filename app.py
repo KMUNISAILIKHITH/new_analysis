@@ -85,10 +85,7 @@ def project_checker(df):
 
         safe = re.sub(r"[^\w]", "_", branch)
 
-        for name in buckets.keys():
-
-            cond = buckets[name]
-
+        for name, cond in buckets.items():
             bdf[cond].to_csv(
                 f"{marks_branch}/{safe}_{name}.csv", index=False)
 
@@ -100,52 +97,30 @@ def project_checker(df):
 
 # ---------------- STREAMLIT UI ---------------- #
 
-import streamlit as st
-
-# Page config
 st.set_page_config(page_title="Score Analysis", layout="centered")
 
-# ---------- TITLE ----------
 st.markdown("<h1 style='text-align: center;'>Score Analysis</h1>", unsafe_allow_html=True)
-
-st.write("")  # spacing
 st.write("")
 
-# ---------- CENTERED UPLOAD ----------
+# Upload
 left, center, right = st.columns([1, 2, 1])
-
 with center:
-    uploaded_file = st.file_uploader(
-        "Upload CSV file",
-        type=["csv"]
-    )
+    uploaded_file = st.file_uploader("Upload CSV file", type=["csv"])
 
 st.write("")
-st.write("")
 
-# ---------- BUTTON ----------
+# Button
 left, center, right = st.columns([1, 1, 1])
-
 with center:
     create = st.button("Create analysis")
 
-# ---------- CONFIRM ----------
+# Messages
 if uploaded_file is not None:
     st.success("File uploaded successfully")
 
-if create:
-    if uploaded_file is None:
-        st.warning("Please upload a CSV file first")
-    else:
-        st.info("Analysis will be generated here")
-
-
-
-
-
 # ---------------- RUN ---------------- #
 
-if run:
+if create:
     if uploaded_file is None:
         st.error("Please upload a CSV file")
     else:
