@@ -20,7 +20,7 @@ def project_checker(df):
     df.dropna(inplace=True)
 
     df.sort_values(by="Total Score", ascending=False, inplace=True, ignore_index=True)
-    df["Percentile"] = (len(df) - np.arange(df.index) - 1) / len(df) * 100
+    df["Percentile"] = (len(df) - np.arange(len(df)) - 1) / len(df) * 100
 
     new_df = df.copy()
 
