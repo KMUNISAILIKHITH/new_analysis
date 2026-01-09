@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import os
 import re
+import shutil
 
 # ---------------- CORE LOGIC ---------------- #
 
@@ -19,8 +20,7 @@ def project_checker(df):
     df.dropna(inplace=True)
 
     df.sort_values(by="Total Score", ascending=False, inplace=True, ignore_index=True)
-    df["Percentile"] = (len(df) - np.arange(len(df)) - 1) / len(df) * 100
-
+    df["Percentile"] = (len(df) - df.index - 1) / len(df) * 100
 
     new_df = df.copy()
 
@@ -96,28 +96,42 @@ def project_checker(df):
     return True
 
 
+# ---------------- ZIP FUNCTION ---------------- #
+
+def zip_reports():
+    zip_name = "Complete_Report.zip"
+    if os.path.exists(zip_name):
+        os.remove(zip_name)
+    shutil.make_archive("Complete_Report", "zip", "Complete Report")
+    return zip_name
+
+
 # ---------------- STREAMLIT UI ---------------- #
 
 st.set_page_config(page_title="Score Analysis", layout="centered")
 
-st.markdown("<h1 style='text-align: center;'>Score Analysis</h1>", unsafe_allow_html=True)
+st.markdown(
+    "<h1 style='text-align:center;'>Score Analysis</h1>",
+    unsafe_allow_html=True
+)
+
 st.write("")
 
-# Upload
-left, center, right = st.columns([1, 2, 1])
-with center:
+# Upload Section (Centered)
+c1, c2, c3 = st.columns([1, 2, 1])
+with c2:
     uploaded_file = st.file_uploader("Upload CSV file", type=["csv"])
 
 st.write("")
 
-# Button
-left, center, right = st.columns([1, 1, 1])
-with center:
+# Button (Centered)
+c1, c2, c3 = st.columns([1, 1, 1])
+with c2:
     create = st.button("Create analysis")
 
-# Messages
+# Status
 if uploaded_file is not None:
-    st.success("File uploaded successfully")
+    st.success("CSV uploaded successfully")
 
 # ---------------- RUN ---------------- #
 
@@ -126,6 +140,18 @@ if create:
         st.error("Please upload a CSV file")
     else:
         df = pd.read_csv(uploaded_file)
+
         project_checker(df)
+
+        zip_path = zip_reports()
+
         st.success("✅ Analysis completed successfully!")
-        st.info("📁 CSV files saved locally in Complete Report folder")
+        st.info("📁 Download your complete report below")
+
+        with open(zip_path, "rb") as f:
+            st.download_button(
+                label="⬇️ Download Complete Report",
+                data=f,
+                file_name="Complete_Report.zip",
+                mime="application/zip"
+            )
