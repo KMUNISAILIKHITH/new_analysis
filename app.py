@@ -5,7 +5,6 @@ import os
 import re
 import shutil
 
-# ---------------- CORE LOGIC ---------------- #
 
 def project_checker(df):
 
@@ -38,7 +37,7 @@ def project_checker(df):
         new_df[col] = df[col].rank(pct=True) * 100
         new_df[col] = new_df[col].apply(threshold)
 
-    # ---------------- FOLDERS ---------------- #
+
 
     base = "Complete Report"
 
@@ -51,7 +50,7 @@ def project_checker(df):
     os.makedirs(marks_all, exist_ok=True)
     os.makedirs(analysis_all, exist_ok=True)
 
-    # -------- ALL BRANCH CSVs -------- #
+
 
     buckets = {
         "greater_90": df["Percentile"] > 90,
@@ -64,7 +63,7 @@ def project_checker(df):
         df[cond].to_csv(f"{marks_all}/all_{name}.csv", index=False)
         new_df[cond].to_csv(f"{analysis_all}/analysis_all_{name}.csv", index=False)
 
-    # -------- BRANCH MAPPING -------- #
+
 
     branch_map = {
         'Kothrud, Pune': 'pune',
@@ -96,7 +95,7 @@ def project_checker(df):
     return True
 
 
-# ---------------- ZIP FUNCTION ---------------- #
+
 
 def zip_reports():
     zip_name = "Complete_Report.zip"
@@ -106,7 +105,7 @@ def zip_reports():
     return zip_name
 
 
-# ---------------- STREAMLIT UI ---------------- #
+
 
 st.set_page_config(page_title="Score Analysis", layout="centered")
 
@@ -117,23 +116,23 @@ st.markdown(
 
 st.write("")
 
-# Upload Section (Centered)
+
 c1, c2, c3 = st.columns([1, 2, 1])
 with c2:
     uploaded_file = st.file_uploader("Upload CSV file", type=["csv"])
 
 st.write("")
 
-# Button (Centered)
+
 c1, c2, c3 = st.columns([1, 1, 1])
 with c2:
     create = st.button("Create analysis")
 
-# Status
+
 if uploaded_file is not None:
     st.success("CSV uploaded successfully")
 
-# ---------------- RUN ---------------- #
+
 
 if create:
     if uploaded_file is None:
